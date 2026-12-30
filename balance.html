@@ -8,6 +8,7 @@ button,label{display:block;margin-top:12px}button{padding:10px 16px;border:0;bor
 <a href="./">← 回藥劑科工作台</a><h1>特休／積休餘額總覽</h1><div id="asof">載入中…</div><div id="main"></div>
 <details><summary>每月更新（排班人員用）</summary>
 <label>匯入事後排班表（.xlsx）<input type="file" id="file" accept=".xlsx"></label><div id="prevw"></div><div id="msg" class="warn"></div>
+<h3>手動更改</h3><div id="edit"></div><button id="save">儲存修改</button>
 <button id="dl" hidden>下載新的 data.json（上傳到 GitHub 後大家才看得到）</button></details></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -49,7 +50,13 @@ function balances(){const ms=Object.keys(S.months).filter(m=>+m>S.base.ym).sort(
  ms.forEach(m=>{const q=S.months[m][n];if(q){c+=q.add-q.use;l-=q.leave}});return[n,c,l]})}}
 function draw(){const b=balances();$('main').textContent='';$('main').appendChild(tbl([['姓名','積休','特休'],...b.rows]));
  $('asof').textContent='單位：小時　計算到 '+String(b.last).slice(0,4)+' 年 '+Number(String(b.last).slice(4))+' 月底'}
-fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;draw()}).catch(()=>$('asof').textContent='讀不到 data.json，請確認它和本頁放在同一個資料夾');
+function editor(){const E=$('edit');E.textContent='';const t=tbl([['姓名','積休','特休']]);
+ balances().rows.forEach(([n,c,l])=>{const tr=el('tr');tr.appendChild(el('td',n));[c,l].forEach(v=>{const i=el('input');i.type='number';i.step='0.5';i.value=v;i.style.width='90px';const d=el('td');d.appendChild(i);tr.appendChild(d)});t.appendChild(tr)});E.appendChild(t)}
+$('save').onclick=()=>{if(!S)return;const inputs=[...$('edit').querySelectorAll('input')];
+ if(inputs.some(i=>i.value===''))return $('msg').textContent='有空白的欄位，請填數字';
+ balances().rows.forEach(([n,c,l],k)=>{S.base.people[n].comp+=Number(inputs[2*k].value)-c;S.base.people[n].leave+=Number(inputs[2*k+1].value)-l});
+ draw();$('msg').textContent='已修改，請下載 data.json 並上傳。';$('dl').hidden=false};
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;draw();editor()}).catch(()=>$('asof').textContent='讀不到 data.json，請確認它和本頁放在同一個資料夾');
 $('file').onchange=async()=>{const P=$('prevw');P.textContent=$('msg').textContent='';const f=$('file').files[0];if(!f)return;
  try{if(!S)throw new Error('尚未讀到 data.json');
   const r=parseRoster(XLSX,XLSX.read(await f.arrayBuffer()),Object.keys(S.base.people));
@@ -57,7 +64,7 @@ $('file').onchange=async()=>{const P=$('prevw');P.textContent=$('msg').textConte
   P.appendChild(el('p',r.ym+' 讀到的時數'+(S.months[r.ym]?'（會覆蓋上次匯入）':'')));
   P.appendChild(tbl([['姓名','使用特休','新增補休','使用積休'],...Object.entries(r.people).map(([n,q])=>[n,q.leave,q.add,q.use])]));
   r.warn.forEach(w=>P.appendChild(el('div','⚠ '+w)).className='warn');
-  const ok=el('button','確認更新');ok.onclick=()=>{S.months[r.ym]=r.people;draw();P.textContent='已更新上方表格，請下載 data.json 並上傳。';$('dl').hidden=false};P.appendChild(ok);
+  const ok=el('button','確認更新');ok.onclick=()=>{S.months[r.ym]=r.people;draw();editor();P.textContent='已更新上方表格，請下載 data.json 並上傳。';$('dl').hidden=false};P.appendChild(ok);
  }catch(e){$('msg').textContent=e.message}finally{$('file').value=''}};
 $('dl').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='data.json';a.click()};
 </script></body></html>
