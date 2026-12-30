@@ -14,216 +14,48 @@
             --card-bg: #ffffff;
             --text-color: #2d3748;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: "Helvetica Neue", Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            padding: 30px 0;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        header h1 {
-            font-size: 2rem;
-            margin-bottom: 10px;
-            letter-spacing: 1px;
-        }
-
-        header p {
-            font-size: 1rem;
-            opacity: 0.9;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Helvetica Neue", Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { text-align: center; padding: 30px 0; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        header h1 { font-size: 2rem; margin-bottom: 10px; letter-spacing: 1px; }
+        header p { font-size: 1rem; opacity: 0.9; }
 
         /* 頂部常用系統與資料區 */
-        .database-section {
-            background: #ebf8fa;
-            border-left: 5px solid var(--accent-color);
-            padding: 25px;
-            border-radius: 0 12px 12px 0;
-            margin-bottom: 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-
-        .database-info {
-            flex: 1;
-            min-width: 280px;
-        }
-
-        .database-info h2 {
-            font-size: 1.3rem;
-            color: var(--primary-color);
-            margin-bottom: 5px;
-        }
-
-        .database-buttons {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .btn-database {
-            background-color: var(--accent-color);
-            color: white;
-            text-decoration: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-database:hover {
-            background-color: #287e7c;
-            transform: translateY(-2px);
-        }
+        .database-section { background: #ebf8fa; border-left: 5px solid var(--accent-color); padding: 25px; border-radius: 0 12px 12px 0; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+        .database-info { flex: 1; min-width: 280px; }
+        .database-info h2 { font-size: 1.3rem; color: var(--primary-color); margin-bottom: 5px; }
+        .database-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+        .btn-database { background-color: var(--accent-color); color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: inline-flex; align-items: center; gap: 8px; }
+        .btn-database:hover { background-color: #287e7c; transform: translateY(-2px); }
 
         /* 分區標題 */
-        .section {
-            margin-bottom: 40px;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 18px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #e2e8f0;
-        }
-
-        .section-header h2 {
-            font-size: 1.4rem;
-            color: var(--primary-color);
-        }
-
-        .section-header .section-desc {
-            font-size: 0.9rem;
-            color: #718096;
-        }
-
-        .section-badge {
-            width: 6px;
-            height: 28px;
-            border-radius: 3px;
-            background: var(--secondary-color);
-            flex-shrink: 0;
-        }
-
+        .section { margin-bottom: 40px; }
+        .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+        .section-header h2 { font-size: 1.4rem; color: var(--primary-color); }
+        .section-header .section-desc { font-size: 0.9rem; color: #718096; }
+        .section-badge { width: 6px; height: 28px; border-radius: 3px; background: var(--secondary-color); flex-shrink: 0; }
         .section.admin .section-badge { background: var(--admin-color); }
         .section.admin .section-header h2 { color: var(--admin-color); }
 
         /* 表單卡片區格 */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            border: 1px solid #e2e8f0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
-            border-color: var(--secondary-color);
-        }
-
-        .section.admin .card:hover {
-            border-color: var(--admin-color);
-        }
-
-        .card-title {
-            font-size: 1.25rem;
-            color: var(--primary-color);
-            margin-bottom: 15px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card { background-color: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-color: var(--secondary-color); }
+        .section.admin .card:hover { border-color: var(--admin-color); }
+        .card-title { font-size: 1.25rem; color: var(--primary-color); margin-bottom: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
 
         /* 警示卡片 */
-        .card.warning {
-            border-top: 4px solid #e53e3e;
-        }
-        .card.warning .card-title {
-            color: #c53030;
-        }
+        .card.warning { border-top: 4px solid #e53e3e; }
+        .card.warning .card-title { color: #c53030; }
 
-        .btn-link {
-            display: block;
-            text-align: center;
-            background-color: #edf2f7;
-            color: var(--secondary-color);
-            text-decoration: none;
-            padding: 10px;
-            border-radius: 6px;
-            font-weight: 500;
-            transition: background-color 0.2s;
-            margin-top: 15px;
-        }
-
-        .btn-link:hover {
-            background-color: var(--secondary-color);
-            color: white;
-        }
-
+        .btn-link { display: block; text-align: center; background-color: #edf2f7; color: var(--secondary-color); text-decoration: none; padding: 10px; border-radius: 6px; font-weight: 500; transition: background-color 0.2s; margin-top: 15px; }
+        .btn-link:hover { background-color: var(--secondary-color); color: white; }
         .section.admin .btn-link { color: var(--admin-color); }
-        .section.admin .btn-link:hover {
-            background-color: var(--admin-color);
-            color: white;
-        }
+        .section.admin .btn-link:hover { background-color: var(--admin-color); color: white; }
+        .card.warning .btn-link:hover { background-color: #e53e3e; color: white; }
 
-        .card.warning .btn-link:hover {
-            background-color: #e53e3e;
-            color: white;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 50px;
-            padding: 20px;
-            color: #718096;
-            font-size: 0.9rem;
-            border-top: 1px solid #e2e8f0;
-        }
+        footer { text-align: center; margin-top: 50px; padding: 20px; color: #718096; font-size: 0.9rem; border-top: 1px solid #e2e8f0; }
 
         @media (max-width: 768px) {
             body { padding: 10px; }
@@ -378,6 +210,14 @@
                         <p style="color: #718096; font-size: 0.9rem;">平常日連續請假 2 天以上,請先在月曆上登記,同日多人休假自動提醒。</p>
                     </div>
                     <a href="https://script.google.com/macros/s/AKfycbyKQUHrwgduHYaHK8GmCMvZ124qx9cZVJq_3uucZBcOu0RDH33gtgPlIPRpuE2vE2VB/exec" target="_blank" class="btn-link">開啟平台</a>
+                </div>
+
+                <div class="card">
+                    <div>
+                        <div class="card-title">📊 特休／積休計算</div>
+                        <p style="color: #718096; font-size: 0.9rem;">匯入每月事後排班表,自動計算大家的剩餘特休與累積保留時數。</p>
+                    </div>
+                    <a href="balance.html" target="_blank" class="btn-link">開啟工具</a>
                 </div>
 
             </div>
