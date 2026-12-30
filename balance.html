@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>特休／積休餘額總覽</title>
+<style>body{margin:0;padding:20px;background:#f7fafc;color:#2d3748;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+.box{max-width:640px;margin:0 auto}h1{text-align:center;color:#1a365d;margin:8px 0}#asof{text-align:center;color:#718096}
+table{width:100%;border-collapse:collapse;background:#fff;text-align:center}th,td{border:1px solid #cbd5e0;padding:8px}th{background:#dbe5f5}
+#main td{font-size:1.5rem}#main td+td{background:#fff5d6;font-weight:700}
+a{color:#2b6cb0}details{margin-top:32px}summary{cursor:pointer;color:#6b46c1;font-weight:600}
+button,label{display:block;margin-top:12px}button{padding:10px 16px;border:0;border-radius:6px;background:#6b46c1;color:#fff;cursor:pointer;font-size:1rem}.warn{color:#e53e3e}</style></head><body><div class="box">
+<a href="./">← 回藥劑科工作台</a><h1>特休／積休餘額總覽</h1><div id="asof">載入中…</div><div id="main"></div>
+<details><summary>每月更新（排班人員用）</summary>
+<label>匯入事後排班表（.xlsx）<input type="file" id="file" accept=".xlsx"></label><div id="prevw"></div><div id="msg" class="warn"></div>
+<button id="dl" hidden>下載新的 data.json（上傳到 GitHub 後大家才看得到）</button></details></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+function parseRoster(X,wb,NAMES){
+  const ws=wb.Sheets[wb.SheetNames[0]],rg=X.utils.decode_range(ws['!ref']);
+  const cell=(r,c)=>ws[X.utils.encode_cell({r,c})]||{};
+  const txt=(r,c)=>String(cell(r,c).v??'').replace(/\s/g,'');
+  let y,m,head=-1;
+  for(let c=1;c<=rg.e.c;c++){if(txt(0,c)==='年')y=+txt(0,c-1);if(txt(0,c)==='月')m=+txt(0,c-1)}
+  for(let r=0;r<10;r++)if(txt(r,0)==='員編')head=r;
+  if(!y||!(m>=1&&m<=12)||head<0)throw new Error('讀不到年月或「員編」列，請確認是事後排班表');
+  if(y<1911)y+=1911;
+  const days=[];for(let c=2;c<=rg.e.c;c++){const d=cell(head,c).v;if(Number.isInteger(d)&&d>=1&&d<=31)days.push([c,d])}
+  const people={},warn=[];let p=null;
+  for(let r=head+2;r<=rg.e.r;r++){
+    if(typeof cell(r,0).v==='number'){const n=txt(r,1);p=NAMES.includes(n)?(people[n]={add:0,use:0,leave:0}):null;continue}
+    if(!p)continue;
+    const label=txt(r,1),n=Object.keys(people).pop();
+    for(const[c,d]of days){
+      const x=cell(r,c),note=(x.c||[]).map(k=>k.t).join(' ').replace(/\s/g,''),h=Number(x.v)||0;
+      if(!h&&!note)continue;
+      if(label.includes('特休')){if(note.includes('特別休假'))p.leave+=h;else if(!note)warn.push(n+' '+m+'/'+d+'：特休列有時數但沒有註記')}
+      else if(label.includes('挪移')){
+        const u=note.match(/積休([\d.]+)/),a=note.match(/補休時數([\d.]+)/);
+        if(u)p.use+=+u[1];if(a)p.add+=+a[1];
+        if(!u&&!a&&!note.includes('加班'))warn.push(n+' '+m+'/'+d+'：挪移 '+h+' 小時，看不出類型')
+      }
+    }
+  }
+  NAMES.forEach(n=>{if(!people[n])warn.push('找不到 '+n)});
+  return{ym:y*100+m,people,warn};
+}
+
+const $=id=>document.getElementById(id);let S=null;
+const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
+const tbl=rows=>{const t=el('table');rows.forEach((r,i)=>{const tr=el('tr');r.forEach(v=>tr.appendChild(el(i?'td':'th',v)));t.appendChild(tr)});return t};
+function balances(){const ms=Object.keys(S.months).filter(m=>+m>S.base.ym).sort();
+ return{last:ms.length?ms[ms.length-1]:S.base.ym,rows:Object.keys(S.base.people).map(n=>{let c=S.base.people[n].comp,l=S.base.people[n].leave;
+ ms.forEach(m=>{const q=S.months[m][n];if(q){c+=q.add-q.use;l-=q.leave}});return[n,c,l]})}}
+function draw(){const b=balances();$('main').textContent='';$('main').appendChild(tbl([['姓名','積休','特休'],...b.rows]));
+ $('asof').textContent='單位：小時　計算到 '+String(b.last).slice(0,4)+' 年 '+Number(String(b.last).slice(4))+' 月底'}
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;draw()}).catch(()=>$('asof').textContent='讀不到 data.json，請確認它和本頁放在同一個資料夾');
+$('file').onchange=async()=>{const P=$('prevw');P.textContent=$('msg').textContent='';const f=$('file').files[0];if(!f)return;
+ try{if(!S)throw new Error('尚未讀到 data.json');
+  const r=parseRoster(XLSX,XLSX.read(await f.arrayBuffer()),Object.keys(S.base.people));
+  if(r.ym<=S.base.ym)throw new Error(r.ym+' 已包含在起始值內，不用匯入');
+  P.appendChild(el('p',r.ym+' 讀到的時數'+(S.months[r.ym]?'（會覆蓋上次匯入）':'')));
+  P.appendChild(tbl([['姓名','使用特休','新增補休','使用積休'],...Object.entries(r.people).map(([n,q])=>[n,q.leave,q.add,q.use])]));
+  r.warn.forEach(w=>P.appendChild(el('div','⚠ '+w)).className='warn');
+  const ok=el('button','確認更新');ok.onclick=()=>{S.months[r.ym]=r.people;draw();P.textContent='已更新上方表格，請下載 data.json 並上傳。';$('dl').hidden=false};P.appendChild(ok);
+ }catch(e){$('msg').textContent=e.message}finally{$('file').value=''}};
+$('dl').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='data.json';a.click()};
+</script></body></html>
